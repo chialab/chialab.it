@@ -21,7 +21,7 @@ class IllustratorsCell extends Cell
      */
     protected ObjectsLoader $loader;
 
-    protected $_validCellOptions = ['locale'];
+    protected array $_validCellOptions = ['locale'];
 
     protected $locale;
 

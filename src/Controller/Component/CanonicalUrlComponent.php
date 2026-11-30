@@ -12,7 +12,7 @@ use Cake\Database\Expression\QueryExpression;
 use Cake\Database\Query\SelectQuery;
 use Cake\Database\StatementInterface;
 use Cake\ORM\Locator\LocatorAwareTrait;
-use Cake\ORM\Query;
+use Cake\ORM\Query\SelectQuery as Query;
 
 /**
  * Component to find the canonical URL for an object.
@@ -24,7 +24,7 @@ class CanonicalUrlComponent extends Component
     /**
      * @inheritDoc
      */
-    protected $_defaultConfig = [
+    protected array $_defaultConfig = [
         'statusLevel' => null,
         'propertyField' => 'extra',
         'propertyName' => 'public_url',
@@ -48,7 +48,7 @@ class CanonicalUrlComponent extends Component
             sprintf('$.%s', $propertyName),
         ])]);
 
-        /** @var \Cake\ORM\Query\SelectQuery $query */
+        /** @var \Cake\ORM\Query\SelectQuery<array<string, mixed>> $query */
         $query = $trees->find();
         $query = $query
             ->useReadRole()
@@ -106,8 +106,8 @@ class CanonicalUrlComponent extends Component
              * Also, if an object is present multiple times in the same frontend, for the sake of the canonical URL
              * we consider it to be a single position.
              */
-            ->group('paths.frontend_url')
-            ->orderDesc('canonical')
+            ->groupBy('paths.frontend_url')
+            ->orderByDesc('canonical')
             /*
              * Limit to 2 results because:
              *  - if zero rows are returned, we cannot find a canonical URL.
@@ -123,7 +123,7 @@ class CanonicalUrlComponent extends Component
         /** @var array<array{frontend_url: string, canonical: bool}>|false $results */
         $results = Cache::remember(
             $object->uname,
-            fn (): array|bool => $query->execute()->fetchAll(StatementInterface::FETCH_TYPE_ASSOC),
+            fn (): array => $query->execute()->fetchAll(StatementInterface::FETCH_TYPE_ASSOC),
             $this->getConfigOrFail('cache'),
         );
 

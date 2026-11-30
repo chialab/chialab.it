@@ -8,6 +8,8 @@ use Cake\View\Helper;
 
 /**
  * Vcard helper
+ *
+ * @extends \Cake\View\Helper<\Cake\View\View>
  */
 class VCardHelper extends Helper
 {

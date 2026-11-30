@@ -39,6 +39,7 @@ nbproject/*
 # PHPUnit #
 ###########
 .phpunit.result.cache
+.phpunit.cache
 
 .eslintcache
 .stylelintcache

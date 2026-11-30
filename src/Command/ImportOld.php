@@ -14,6 +14,8 @@ use BEdita\Core\Model\Table\LinksTable;
 use BEdita\Core\Model\Table\LocationsTable;
 use BEdita\Core\Model\Table\ObjectsTable;
 use BEdita\Core\Model\Table\ProfilesTable;
+use BEdita\Core\Model\Table\StreamsTable;
+use BEdita\Core\Model\Table\TagsTable;
 use BEdita\Core\Model\Table\TranslationsTable;
 use Cake\Command\Command;
 use Cake\Console\Arguments;
@@ -21,7 +23,6 @@ use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Database\Connection;
 use Cake\Database\Expression\FunctionExpression;
-use Cake\Datasource\ConnectionInterface;
 use Cake\Datasource\ConnectionManager;
 use Cake\Utility\Hash;
 use Cake\Utility\Inflector;
@@ -41,7 +42,7 @@ class ImportOld extends Command
 {
     use ImportBe3Trait;
 
-    protected ConnectionInterface $sourceConnection;
+    protected Connection $sourceConnection;
     protected ConsoleIo $io;
     protected Arguments $args;
 
@@ -56,6 +57,8 @@ class ImportOld extends Command
     protected LocationsTable $Locations;
     protected DateRangesTable $DateRanges;
     protected TranslationsTable $Translations;
+    protected StreamsTable $Streams;
+    protected TagsTable $Tags;
 
     protected const PLACEHOLDER_REGEX = '#<a class="(?:placeholder|placeref)" href="([^"]+)">(.*?)</a>#i';
     protected const PLACEHOLDER_REPLACE_FORMAT = '<div data-placeholder="%d"><!--BE-PLACEHOLDER.%d.%s--></div>';
@@ -101,7 +104,7 @@ class ImportOld extends Command
      */
     public function initialize(): void
     {
-        foreach (['Folders', 'Objects', 'Galleries', 'Streams', 'Links', 'Profiles', 'Documents', 'Categories', 'Events', 'Locations', 'DateRanges', 'Translations'] as $tableName) {
+        foreach (['Folders', 'Objects', 'Galleries', 'Streams', 'Links', 'Profiles', 'Documents', 'Categories', 'Events', 'Locations', 'DateRanges', 'Translations', 'Tags'] as $tableName) {
             $this->{$tableName} = $this->fetchTable($tableName); // @phpstan-ignore-line
             // Disable Timestamp behavior to let us set `created` and `modified`
             if ($this->{$tableName}->hasBehavior('Timestamp')) {
@@ -141,19 +144,13 @@ class ImportOld extends Command
         ];
         foreach ($relationsMap as $destinationRelation => $sourceRelations) {
             $this->io->info(sprintf('Importing relations "%s" as relation "%s"', implode(', ', $sourceRelations), $destinationRelation));
-            $relationIds = $this->sourceConnection->newQuery()
+            $relationIds = $this->sourceConnection->selectQuery()
                 ->select(['id', 'object_id'])
                 ->from(['obr' => 'object_relations'])
                 ->where(['obr.switch IN' => $sourceRelations])
-                ->order(['obr.id', 'obr.priority'])
+                ->orderBy(['obr.id', 'obr.priority'])
                 ->execute()
                 ->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);
-            if ($relationIds === false) {
-                $this->io->error(sprintf('Error fetching object IDs for relation "%s"', implode(', ', $sourceRelations)));
-
-                continue;
-            }
-
             foreach ($relationIds as $leftId => $rightIds) {
                 $this->addRelation($leftId, $rightIds, $destinationRelation);
             }

@@ -7,6 +7,8 @@ use Cake\View\Helper;
 
 /**
  * Color helper
+ *
+ * @extends \Cake\View\Helper<\Cake\View\View>
  */
 class ColorHelper extends Helper
 {

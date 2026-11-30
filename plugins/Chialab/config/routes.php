@@ -6,7 +6,7 @@ use Chialab\FrontendKit\Routing\LocaleUrlFilter;
 use Chialab\FrontendKit\Routing\Route\ObjectRoute;
 
 return static function (RouteBuilder $routes): void {
-    Router::addUrlFilter(new LocaleUrlFilter());
+    Router::addUrlFilter((new LocaleUrlFilter())(...));
 
     $routes->plugin(
         'Chialab',

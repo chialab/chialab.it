@@ -15,9 +15,9 @@ use BEdita\Core\Model\Entity\Translation;
 use BEdita\Core\Model\Table\UsersTable;
 use Cake\Database\Expression\FunctionExpression;
 use Cake\Database\Expression\QueryExpression;
-use Cake\I18n\FrozenTime;
+use Cake\I18n\DateTime;
 use Cake\ORM\Locator\LocatorAwareTrait;
-use Cake\ORM\Query;
+use Cake\ORM\Query\SelectQuery as Query;
 use Cake\Utility\Hash;
 use PDO;
 use RuntimeException;
@@ -96,8 +96,8 @@ trait ImportBe3Trait
     {
         $entity->created_by = UsersTable::ADMIN_USER;
         $entity->modified_by = UsersTable::ADMIN_USER;
-        $entity->created = $data['created'] ?? FrozenTime::now(); // @phpstan-ignore-line
-        $entity->modified = $data['modified'] ?? FrozenTime::now(); // @phpstan-ignore-line
+        $entity->created = $data['created'] ?? DateTime::now(); // @phpstan-ignore-line
+        $entity->modified = $data['modified'] ?? DateTime::now(); // @phpstan-ignore-line
         if (!empty($data['extra'])) {
             $data['extra'] = json_decode($data['extra'], true);
         }
@@ -379,7 +379,7 @@ trait ImportBe3Trait
         /** @var \BEdita\Core\Model\Entity\Tag|null $tag */
         $tag = $this->Tags->find()
             ->where(fn (QueryExpression $exp, Query $q) => $exp->or([
-                $q->newExpr()->eq('name', $name),
+                $q->expr()->eq('name', $name),
                 new FunctionExpression('JSON_CONTAINS', [
                     $this->Tags->aliasField('labels') => 'identifier',
                     sprintf('"%s"', $label), // json-quote the string
@@ -390,8 +390,8 @@ trait ImportBe3Trait
         if ($tag === null) {
             $tag = $this->Tags->newEntity(compact('name', 'label'));
             $tag->enabled = true;
-            $tag->created = FrozenTime::now(); // @phpstan-ignore-line
-            $tag->modified = FrozenTime::now(); // @phpstan-ignore-line
+            $tag->created = DateTime::now(); // @phpstan-ignore-line
+            $tag->modified = DateTime::now(); // @phpstan-ignore-line
             /** @var \BEdita\Core\Model\Entity\Tag $tag */
             $tag = $this->Tags->saveOrFail($tag, ['atomic' => false]);
         }
@@ -420,13 +420,11 @@ trait ImportBe3Trait
             return $translation;
         }
 
-        if (is_string($data['translated_fields'])) {
-            $data['translated_fields'] = json_decode($data['translated_fields'], true);
-        }
+        $data['translated_fields'] = json_decode($data['translated_fields'], true);
 
         $translation = $this->Translations->newEntity(['object_id' => $objectId] + $data);
-        $translation->created = FrozenTime::createFromTimestamp((int)$data['created']);
-        $translation->modified = FrozenTime::createFromTimestamp((int)$data['modified']);
+        $translation->created = DateTime::createFromTimestamp((int)$data['created']);
+        $translation->modified = DateTime::createFromTimestamp((int)$data['modified']);
         $translation->created_by = UsersTable::ADMIN_USER;
         $translation->modified_by = UsersTable::ADMIN_USER;
         /** @var \BEdita\Core\Model\Entity\Translation $translation */
@@ -584,7 +582,7 @@ trait ImportBe3Trait
      *
      * @param array<string> $parents Filter by parent categories
      * @param string|null $objectType Filter by category's object type
-     * @return \Cake\ORM\Query
+     * @return \Cake\ORM\Query\SelectQuery<\BEdita\Core\Model\Entity\Category>
      */
     protected function getCategories(array $parents = [], string|null $objectType = null): Query
     {
@@ -656,7 +654,7 @@ trait ImportBe3Trait
      */
     protected function getBe3Folder(string $nickname): array|false
     {
-        return $this->sourceConnection->newQuery()
+        return $this->sourceConnection->selectQuery()
             ->select([
                 'content_order' => 's.priority_order',
                 'title' => 'o.title',
@@ -714,7 +712,7 @@ trait ImportBe3Trait
      */
     protected function getBe3FolderContents(int $id, string $order = 'asc', array $excludedTypes = ['b_e_file', 'image', 'application', 'audio', 'video', 'caption']): array
     {
-        $contents = $this->sourceConnection->newQuery()
+        $contents = $this->sourceConnection->selectQuery()
             ->select([
                 'type_name' => 'ot.name',
                 'original_id' => 'o.id',
@@ -848,13 +846,10 @@ trait ImportBe3Trait
                     'conditions' => 'gp.id = o.id',
                 ],
             ])
-            ->group(['o.id', 't.priority'])
-            ->order(['t.priority' => $order])
+            ->groupBy(['o.id', 't.priority'])
+            ->orderBy(['t.priority' => $order])
             ->execute()
             ->fetchAll(PDO::FETCH_ASSOC);
-        if ($contents === false) {
-            throw new RuntimeException(sprintf('Error retrieving contents of folder %d', $id));
-        }
 
         return $contents;
     }
@@ -870,7 +865,7 @@ trait ImportBe3Trait
      */
     protected function getBe3FolderMedia(int $id, string $order = 'asc', string|null $providerUrlPrefix = null, array $includedTypes = ['b_e_file', 'image', 'application', 'audio', 'video', 'caption']): array
     {
-        $media = $this->sourceConnection->newQuery()
+        $media = $this->sourceConnection->selectQuery()
             ->select([
                 'type_name' => 'ot.name',
                 'original_id' => 'o.id',
@@ -985,13 +980,10 @@ trait ImportBe3Trait
                     'conditions' => 'p.id = obp.property_id',
                 ],
             ])
-            ->group(['o.id', 't.priority'])
-            ->order(['t.priority' => $order])
+            ->groupBy(['o.id', 't.priority'])
+            ->orderBy(['t.priority' => $order])
             ->execute()
             ->fetchAll(PDO::FETCH_ASSOC);
-        if ($media === false) {
-            throw new RuntimeException(sprintf('Error retrieving content media of folder %d', $id));
-        }
 
         /** @var array<Be3Media> $media */
         $media = array_map(
@@ -1012,7 +1004,7 @@ trait ImportBe3Trait
      */
     protected function getBe3RelatedObjects(int $objectId, string $relation, array $excludedTypes = ['b_e_file', 'image', 'application', 'audio', 'video', 'caption']): array
     {
-        $objects = $this->sourceConnection->newQuery()
+        $objects = $this->sourceConnection->selectQuery()
             ->select([
                 'type_name' => 'ot.name',
                 'original_id' => 'o.id',
@@ -1155,13 +1147,10 @@ trait ImportBe3Trait
                     'conditions' => 'gp.id = o.id',
                 ],
             ])
-            ->group(['o.id', 'obr.priority'])
-            ->orderAsc('obr.priority')
+            ->groupBy(['o.id', 'obr.priority'])
+            ->orderByAsc('obr.priority')
             ->execute()
             ->fetchAll(PDO::FETCH_ASSOC);
-        if ($objects === false) {
-            throw new RuntimeException(sprintf('Error retrieving "%s" objects related to object %d', $relation, $objectId));
-        }
 
         return $objects;
     }
@@ -1180,7 +1169,7 @@ trait ImportBe3Trait
      */
     protected function getBe3RelatedMedia(int $objectId, string $relation, string|null $providerUrlPrefix = null, array $includedTypes = ['b_e_file', 'image', 'application', 'audio', 'video', 'caption']): array
     {
-        $media = $this->sourceConnection->newQuery()
+        $media = $this->sourceConnection->selectQuery()
             ->select([
                 'type_name' => 'ot.name',
                 'original_id' => 'o.id',
@@ -1300,13 +1289,10 @@ trait ImportBe3Trait
                     'conditions' => 'p.id = obp.property_id',
                 ],
             ])
-            ->group(['o.id', 'obr.priority'])
-            ->orderAsc('obr.priority')
+            ->groupBy(['o.id', 'obr.priority'])
+            ->orderByAsc('obr.priority')
             ->execute()
             ->fetchAll(PDO::FETCH_ASSOC);
-        if ($media === false) {
-            throw new RuntimeException(sprintf('Error retrieving "%s" objects related to object %d', $relation, $objectId));
-        }
 
         return $media;
     }
@@ -1321,7 +1307,7 @@ trait ImportBe3Trait
      */
     protected function getBe3ObjectCategories(int $objectId, array $areas = [], string|null $objectType = null): array
     {
-        $query = $this->sourceConnection->newQuery()
+        $query = $this->sourceConnection->selectQuery()
             ->select([
                 'label' => 'c.label',
                 'name' => 'c.name',
@@ -1347,9 +1333,6 @@ trait ImportBe3Trait
 
         $categories = $query->execute()
             ->fetchAll(PDO::FETCH_ASSOC);
-        if ($categories === false) {
-            throw new RuntimeException(sprintf('Error retrieving categories for object %d', $objectId));
-        }
 
         return $categories;
     }
@@ -1362,7 +1345,7 @@ trait ImportBe3Trait
      */
     protected function getBe3ObjectTags(int $objectId): array
     {
-        $tags = $this->sourceConnection->newQuery()
+        $tags = $this->sourceConnection->selectQuery()
             ->select([
                 'label' => 'c.label',
                 'name' => 'c.name',
@@ -1375,9 +1358,6 @@ trait ImportBe3Trait
             ->where(['c.object_type_id IS' => null]) // in BEdita 3, this is null if the category is actually a tag
             ->execute()
             ->fetchAll(PDO::FETCH_ASSOC);
-        if ($tags === false) {
-            throw new RuntimeException(sprintf('Error retrieving tags for object %d', $objectId));
-        }
 
         return $tags;
     }
@@ -1390,7 +1370,7 @@ trait ImportBe3Trait
      */
     protected function getBe3ObjectTranslations(int $objectId): array
     {
-        $translations = $this->sourceConnection->newQuery()
+        $translations = $this->sourceConnection->selectQuery()
             ->select([
                 'lang' => new FunctionExpression('IF', ['lt.lang = "eng"' => 'literal', 'en', 'it']), // there are only these 2, so a simple IF is sufficient
                 'translated_fields' => new FunctionExpression('JSON_OBJECTAGG', [
@@ -1409,12 +1389,9 @@ trait ImportBe3Trait
                     ],
                 ],
             ])
-            ->group(['lt.lang'])
+            ->groupBy(['lt.lang'])
             ->execute()
             ->fetchAll(PDO::FETCH_ASSOC);
-        if ($translations === false) {
-            throw new RuntimeException(sprintf('Error retrieving translations for object %d', $objectId));
-        }
 
         // Extract some object properties from the aggregated fields
         foreach ($translations as &$translation) {

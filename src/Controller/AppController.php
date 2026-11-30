@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\View\AjaxView;
 use Cake\Controller\Controller;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
@@ -28,10 +29,6 @@ class AppController extends Controller
     {
         parent::initialize();
 
-        $this->loadComponent('RequestHandler', [
-            'enableBeforeRedirect' => false,
-        ]);
-
         if (Configure::read('StagingSite')) {
             $this->loadComponent('Chialab/FrontendKit.Staging');
         }
@@ -45,6 +42,11 @@ class AppController extends Controller
     public function beforeRender(EventInterface $event): void
     {
         parent::beforeRender($event);
+
+        // Replaces CakePHP 4 RequestHandler: render AJAX requests with `AjaxView` (layout `ajax`).
+        if ($this->request->is('ajax') && $this->viewBuilder()->getClassName() === null) {
+            $this->viewBuilder()->setClassName(AjaxView::class);
+        }
 
         $this->set('debug', Configure::read('debug', false));
     }

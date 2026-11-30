@@ -108,7 +108,7 @@ jobs:
           php-version: '${{ matrix.php }}'
           tools: 'composer'
           extensions: 'mbstring, intl, pdo_mysql'
-          coverage: 'none' # Using PHPDBG
+          coverage: 'pcov'
       - name: 'Discover Composer cache directory'
         id: 'cachedir'
         run: 'echo "path=$(composer global config cache-dir)" >> $GITHUB_OUTPUT'
@@ -125,7 +125,7 @@ jobs:
       - name: 'Configure app'
         run: 'cp config/app_local.example.php config/app_local.php '
       - name: 'Run PHPUnit'
-        run: 'phpdbg -qrr vendor/bin/phpunit --coverage-clover=clover.xml'
+        run: 'vendor/bin/phpunit --coverage-clover=clover.xml'
       - name: 'Export coverage results'
         uses: 'codecov/codecov-action@v4'
         with:

@@ -14,15 +14,16 @@ use DOMElement;
  * Text helper
  *
  * @property \Chialab\FrontendKit\View\Helper\PlaceholdersHelper $Placeholders
+ * @extends \Cake\View\Helper<\Cake\View\View>
  */
 class TextHelper extends Helper
 {
     /**
      * {@inheritDoc}
      *
-     * @var array<array-key, mixed>
+     * @var array<string>
      */
-    protected $helpers = ['Placeholders'];
+    protected array $helpers = ['Placeholders'];
 
     /**
      * Convert all major XML entities in a string to the unicode form.
