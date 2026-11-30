@@ -9,8 +9,8 @@
         <meta name="msapplication-tap-highlight" content="no"/>
         <meta name="theme-color" content="#ef7d00" />
         <meta name="developer" content="ChiaLab | design company | www.chialab.it" />
-        <title>{{ Metadata.getTitle(object|default(null), publication)|striptags|raw }}</title>
-        <meta name="description" content="{{ Metadata.getDescription(object|default(null), publication)|striptags|raw }}" />
+        <title>{{ Metadata.getTitle(object ?? null, publication)|striptags|raw }}</title>
+        <meta name="description" content="{{ Metadata.getDescription(object ?? null, publication)|striptags|raw }}" />
 
         {{ Html.meta('icon', "#{_view.theme}.favicon.png", { type:'image/png' } )|raw }}
         {{ Html.meta({

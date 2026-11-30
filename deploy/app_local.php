@@ -84,7 +84,7 @@ return [
             'url' => env('CACHE_BEDITAOBJECTTYPES_URL', null),
         ],
 
-        '_cake_core_' => [
+        '_cake_translations_' => [
             'className' => FileEngine::class,
             'prefix' => 'cake_core_',
             'path' => CACHE . 'persistent/',

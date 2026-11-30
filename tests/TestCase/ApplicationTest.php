@@ -31,12 +31,12 @@ use Cake\TestSuite\TestCase;
 use Chialab\FrontendKit\Middleware\ExceptionWrapperMiddleware;
 use Chialab\FrontendKit\Middleware\LocaleMiddleware;
 use Chialab\FrontendKit\Middleware\StatusMiddleware;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Test {@see \App\Application} class.
- *
- * @coversDefaultClass \App\Application
  */
+#[CoversClass(Application::class)]
 class ApplicationTest extends TestCase
 {
     use IntegrationTestTrait;
@@ -55,7 +55,6 @@ class ApplicationTest extends TestCase
      * Test {@see Application::bootstrap()} method with debug enabled and no frontend plugin enabled.
      *
      * @return void
-     * @covers ::bootstrap()
      */
     public function testBootstrapInDebug()
     {
@@ -65,6 +64,8 @@ class ApplicationTest extends TestCase
         Configure::write('Theme', null);
 
         $expectedPlugins = [
+            'Authentication',
+            'Authorization',
             'Bake',
             'BEdita/AWS',
             'BEdita/Core',
@@ -75,6 +76,10 @@ class ApplicationTest extends TestCase
             'Chialab/FrontendKit',
             'DebugKit',
             'Migrations',
+            // CLI-only, see `Application::bootstrapCli()`
+            'Chialab',
+            'Illustratorium',
+            'Skua',
         ];
 
         $app = new Application(dirname(dirname(__DIR__)) . '/config');
@@ -94,7 +99,6 @@ class ApplicationTest extends TestCase
      * Test {@see Application::bootstrap()} method with debug disabled and `BEdita/API` as frontend plugin.
      *
      * @return void
-     * @covers ::bootstrap()
      */
     public function testBootstrap()
     {
@@ -104,6 +108,8 @@ class ApplicationTest extends TestCase
         Configure::write('Theme', null);
 
         $expectedPlugins = [
+            'Authentication',
+            'Authorization',
             'Bake',
             'BEdita/API',
             'BEdita/AWS',
@@ -113,6 +119,10 @@ class ApplicationTest extends TestCase
             'Chialab/Vite',
             'Chialab/FrontendKit',
             'Migrations',
+            // CLI-only, see `Application::bootstrapCli()`
+            'Chialab',
+            'Illustratorium',
+            'Skua',
         ];
 
         $app = new Application(dirname(dirname(__DIR__)) . '/config');
@@ -132,7 +142,6 @@ class ApplicationTest extends TestCase
      * Test {@see Application::middleware()} method.
      *
      * @return void
-     * @covers ::middleware()
      */
     public function testMiddleware()
     {

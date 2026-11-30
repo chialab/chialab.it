@@ -15,6 +15,7 @@ declare(strict_types=1);
  */
 namespace App\View;
 
+use App\View\Helper\ThumbHelper;
 use Cake\Core\Configure;
 use Chialab\FrontendKit\View\AppView as BaseAppView;
 
@@ -44,8 +45,7 @@ class AppView extends BaseAppView
         $this->loadHelper('Color');
 
         /** @todo Remove this line when `ThumbHelper` supports GIF images. */
-        $this->helpers()->unload('Thumb');
-        $this->loadHelper('Thumb');
+        $this->helpers()->set('Thumb', new ThumbHelper($this, ['className' => 'Chialab/FrontendKit.Thumb']));
         $this->loadHelper('VCard');
         $this->loadHelper('Chialab/Vite.Vite');
 

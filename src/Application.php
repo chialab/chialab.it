@@ -86,12 +86,17 @@ class Application extends BaseApplication
         $this->addPlugin('Chialab/Vite');
         $this->addPlugin('Chialab/FrontendKit');
 
-        if (Configure::check('FrontendPlugin')) {
+        // CakePHP 5 throws when a plugin is added twice (e.g. same plugin as frontend and theme, or already loaded by CLI).
+        if (Configure::check('FrontendPlugin') && !$this->getPlugins()->has(Configure::read('FrontendPlugin'))) {
             $this->addPlugin(Configure::read('FrontendPlugin'));
         }
         // The theme's own routes (e.g. `/objects/{uname}`) can shadow BEdita/API's routes and skip
         // its authorization checks entirely, so never load it on an instance serving the API.
-        if (!empty(Configure::read('Theme')) && Configure::read('FrontendPlugin') !== 'BEdita/API') {
+        if (
+            !empty(Configure::read('Theme')) &&
+            Configure::read('FrontendPlugin') !== 'BEdita/API' &&
+            !$this->getPlugins()->has(Configure::read('Theme'))
+        ) {
             $this->addPlugin(Configure::read('Theme'));
         }
     }
@@ -112,7 +117,7 @@ class Application extends BaseApplication
     /**
      * @inheritDoc
      */
-    public function middleware($middlewareQueue): MiddlewareQueue
+    public function middleware(MiddlewareQueue $middlewareQueue): MiddlewareQueue
     {
         $middlewareQueue
             // Catch any exceptions in the lower layers,

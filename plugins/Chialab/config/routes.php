@@ -7,7 +7,7 @@ use Chialab\FrontendKit\Routing\Route\ObjectRoute;
 use Chialab\Middleware\RedirectUnknownLocaleMiddleware;
 
 return static function (RouteBuilder $routes): void {
-    Router::addUrlFilter(new LocaleUrlFilter());
+    Router::addUrlFilter((new LocaleUrlFilter())(...));
 
     $routes->plugin(
         'Chialab',
