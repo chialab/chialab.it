@@ -360,7 +360,7 @@
       "name": "layout",
       "params": {
         "type": "string",
-        "enum": ["grid", "masonry", "list"]
+        "enum": ["grid", "masonry", "list", "title"]
       }
     },
     {

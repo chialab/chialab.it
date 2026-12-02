@@ -4,6 +4,8 @@
     {{ element('folder-masonry', { children: children })|raw }}
 {% elseif folder.get('layout') == 'list' %}
     {{ element('folder-list', { children: children })|raw }}
+{% elseif folder.get('layout') == 'title' %}
+    {{ element('folder-titles', { children: children })|raw }}
 {% else %}
     {{ element('folder-grid', { children: children, columns: columns|default(4) })|raw }}
 {% endif %}
