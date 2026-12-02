@@ -1,0 +1,10 @@
+<ul class="w-full column gap-0 m-0 p-0 folder-titles">
+    {% for item in children %}
+        <li class="w-full bb-1">
+            <a class="block w-full py-2 mono medium f-7 link--underline" href="{{ Url.build({
+                _name: 'pages:objects',
+                _entity: item,
+            }) }}">{{ item.title|raw }}</a>
+        </li>
+    {% endfor %}
+</ul>
