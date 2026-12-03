@@ -75,16 +75,15 @@ class IllustratorsCell extends Cell
     /**
      * Load all illustrators (children of the `illustrators` folder), sorted by surname.
      *
-     * Children are loaded without related objects: cards load their own poster and media.
+     * Children are loaded without related objects: cards load their own poster.
      *
+     * @param bool $cached Whether to read them from the cache.
      * @return array<\BEdita\Core\Model\Entity\ObjectEntity> Sorted illustrators.
      */
-    protected function loadIllustrators(): array
+    protected function loadIllustrators(bool $cached = true): array
     {
-        $illustrators = Cache::remember(
-            'illustrators_children',
-            fn () => $this->loader->loadRelatedObjects('illustrators', 'folders', 'children')->toArray(),
-        );
+        $load = fn () => $this->loader->loadRelatedObjects('illustrators', 'folders', 'children')->toArray();
+        $illustrators = $cached ? Cache::remember('illustrators_children', $load) : $load();
 
         return $this->sortBySurnameInitial($illustrators);
     }
@@ -136,6 +135,7 @@ class IllustratorsCell extends Cell
     /**
      * Load data for homepage: the illustrators of the day as cards, and the full index.
      *
+     * Not cached: illustrators are read from the database on each request.
      * Cards show only the poster: `has_media` and `see_also` are set empty so that `Chialab.Card` does not load them.
      *
      * @param int $limit Number of illustrators to show as cards.
@@ -144,7 +144,7 @@ class IllustratorsCell extends Cell
     public function display(int $limit = 6): void
     {
         $folder = $this->loader->loadObject('illustrators', 'folders');
-        $illustrators = $this->loadIllustrators();
+        $illustrators = $this->loadIllustrators(false);
         $index = $this->index($illustrators);
         $illustrators = array_map(function (ObjectEntity $illustrator): ObjectEntity {
             foreach (['has_media', 'see_also'] as $relation) {
