@@ -8,6 +8,8 @@ use BEdita\Core\Model\Entity\ObjectEntity;
 use Cake\Cache\Cache;
 use Cake\View\Cell;
 use Chialab\FrontendKit\Model\ObjectsLoader;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * Illustrators cell
@@ -118,9 +120,25 @@ class IllustratorsCell extends Cell
     }
 
     /**
-     * Load data for homepage: a few random illustrators as cards, and the full index.
+     * Pick the illustrators of the day: a random selection that stays the same for the whole day.
      *
-     * @param int $limit Number of random illustrators to show as cards.
+     * @param array<\BEdita\Core\Model\Entity\ObjectEntity> $illustrators Illustrators, in a stable order.
+     * @param int $limit Number of illustrators to pick.
+     * @return array<\BEdita\Core\Model\Entity\ObjectEntity> Picked illustrators.
+     */
+    protected function pickOfTheDay(array $illustrators, int $limit): array
+    {
+        $randomizer = new Randomizer(new Mt19937(crc32(date('Y-m-d'))));
+
+        return array_slice($randomizer->shuffleArray($illustrators), 0, $limit);
+    }
+
+    /**
+     * Load data for homepage: the illustrators of the day as cards, and the full index.
+     *
+     * Cards show only the poster: `has_media` is set empty so that `Chialab.Card` does not load it.
+     *
+     * @param int $limit Number of illustrators to show as cards.
      * @return void
      */
     public function display(int $limit = 6): void
@@ -128,8 +146,12 @@ class IllustratorsCell extends Cell
         $folder = $this->loader->loadObject('illustrators', 'folders');
         $illustrators = $this->loadIllustrators();
         $index = $this->index($illustrators);
-        shuffle($illustrators);
-        $illustrators = array_slice($illustrators, 0, $limit);
+        $illustrators = array_map(function (ObjectEntity $illustrator): ObjectEntity {
+            $illustrator->set('has_media', []);
+            $illustrator->setDirty('has_media', false);
+
+            return $illustrator;
+        }, $this->pickOfTheDay($illustrators, $limit));
 
         $this->set(compact('folder', 'illustrators', 'index'));
     }
