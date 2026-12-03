@@ -8,6 +8,7 @@ use BEdita\Core\Model\Entity\ObjectEntity;
 use Cake\Cache\Cache;
 use Cake\View\Cell;
 use Chialab\FrontendKit\Model\ObjectsLoader;
+use Illustratorium\Utility\ProfileName;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
@@ -39,18 +40,22 @@ class IllustratorsCell extends Cell
     }
 
     /**
-     * Get clean surname from a given profile object or the best available full name part.
-     * @param \BEdita\Core\Model\Entity\ObjectEntity $obj Profile object.
+     * Get the name an illustrator is sorted and indexed by: the pseudonym if set,
+     * otherwise the surname or the best available full name part.
      *
-     * @return string Clean surname.
+     * @param \BEdita\Core\Model\Entity\ObjectEntity $obj Profile object.
+     * @return string Clean sort name, without leading non-letter characters.
      */
     protected function getCleanSurname(ObjectEntity $obj): string
     {
-        $surname = (string)($obj->get('surname')
-            ?? $obj->get('name')
-            ?? $obj->get('pseudonym')
-            ?? $obj->get('title')
-            ?? '');
+        $surname = '';
+        foreach (['pseudonym', 'surname', 'name', 'title'] as $field) {
+            $value = trim((string)$obj->get($field));
+            if ($value !== '') {
+                $surname = $value;
+                break;
+            }
+        }
         if ($surname === '') {
             return '';
         }
@@ -152,7 +157,7 @@ class IllustratorsCell extends Cell
             $illustrator->set('poster', $posterLoader->loadRelatedObjects((string)$illustrator->id, $illustrator->type, 'poster')->toArray());
             $illustrator->setDirty('poster', false);
 
-            return $illustrator;
+            return ProfileName::applyToTitle($illustrator);
         }, $this->pickOfTheDay($illustrators, $limit));
 
         $this->set(compact('folder', 'illustrators', 'index'));

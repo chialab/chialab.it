@@ -459,6 +459,14 @@
       "read_only": false,
       "object": "objects",
       "property": "string"
+    },
+    {
+      "name": "pseudonym",
+      "description": "Pseudonym, shown in place of the full name",
+      "is_nullable": true,
+      "read_only": false,
+      "object": "profiles",
+      "property": "string"
     }
   ],
   "categories": [],

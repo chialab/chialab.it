@@ -9,6 +9,7 @@ use Cake\Core\Configure;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Event\EventInterface;
 use Cake\Event\EventManager;
+use Illustratorium\Utility\ProfileName;
 
 /**
  * Plugin for Illustratorium
@@ -25,6 +26,7 @@ class IllustratoriumPlugin extends BasePlugin
         Configure::load('Illustratorium.overrides');
 
         EventManager::instance()->on('Controller.beforeObjectLoad', [$this, 'beforeObjectLoad']);
+        EventManager::instance()->on('Controller.afterObjectLoad', [$this, 'afterObjectLoad']);
     }
 
     /**
@@ -51,5 +53,18 @@ class IllustratoriumPlugin extends BasePlugin
         $folder->setDirty('children', false);
 
         return $folder;
+    }
+
+    /**
+     * Show profiles with a pseudonym as "Pseudonym (Name Surname)": page heading, `<title>` and meta tags
+     * all read the object title.
+     *
+     * @param \Cake\Event\EventInterface<\Chialab\Controller\AppController> $event Event.
+     * @param \BEdita\Core\Model\Entity\ObjectEntity $object Loaded object.
+     * @return void
+     */
+    public function afterObjectLoad(EventInterface $event, ObjectEntity $object): void
+    {
+        ProfileName::applyToTitle($object);
     }
 }
