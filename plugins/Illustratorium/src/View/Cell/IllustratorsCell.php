@@ -71,29 +71,20 @@ class IllustratorsCell extends Cell
     }
 
     /**
-     * Load illustrators data for the index and cards view.
+     * Load all illustrators (children of the `illustrators` folder), sorted by surname.
      *
-     * @param int|null $limit Number of illustrators to load.
-     * @param bool $randomize Whether to randomize the illustrators order.
-     * @return void
+     * Children are loaded without related objects: cards load their own poster and media.
+     *
+     * @return array<\BEdita\Core\Model\Entity\ObjectEntity> Sorted illustrators.
      */
-    protected function loadIllustratorsData(int|null $limit = 6, bool $randomize = true): void
+    protected function loadIllustrators(): array
     {
-        $folder = $this->loader->loadObject('illustrators', 'folders');
         $illustrators = Cache::remember(
             'illustrators_children',
             fn () => $this->loader->loadRelatedObjects('illustrators', 'folders', 'children')->toArray(),
         );
-        $illustrators = $this->sortBySurnameInitial($illustrators);
-        $index = $this->index($illustrators);
-        if ($randomize) {
-            shuffle($illustrators);
-        }
-        if ($limit !== null) {
-            $illustrators = collection($illustrators)->chunk($limit)->first() ?? [];
-        }
 
-        $this->set(compact('folder', 'illustrators', 'index'));
+        return $this->sortBySurnameInitial($illustrators);
     }
 
     /**
@@ -127,18 +118,29 @@ class IllustratorsCell extends Cell
     }
 
     /**
-     * Load data for homepage.
+     * Load data for homepage: a few random illustrators as cards, and the full index.
+     *
+     * @param int $limit Number of random illustrators to show as cards.
+     * @return void
      */
-    public function display(): void
+    public function display(int $limit = 6): void
     {
-        $this->loadIllustratorsData(6, true);
+        $folder = $this->loader->loadObject('illustrators', 'folders');
+        $illustrators = $this->loadIllustrators();
+        $index = $this->index($illustrators);
+        shuffle($illustrators);
+        $illustrators = array_slice($illustrators, 0, $limit);
+
+        $this->set(compact('folder', 'illustrators', 'index'));
     }
 
     /**
-     * Load all illustrators.
+     * Load the full index of illustrators, grouped by initial.
+     *
+     * @return void
      */
     public function all(): void
     {
-        $this->loadIllustratorsData(null, false);
+        $this->set('index', $this->index($this->loadIllustrators()));
     }
 }
