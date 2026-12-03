@@ -136,7 +136,7 @@ class IllustratorsCell extends Cell
      * Load data for homepage: the illustrators of the day as cards, and the full index.
      *
      * Not cached: illustrators are read from the database on each request.
-     * Cards show only the poster: `has_media` and `see_also` are set empty so that `Chialab.Card` does not load them.
+     * Cards show only the poster, loaded here, and link to the illustrator's page.
      *
      * @param int $limit Number of illustrators to show as cards.
      * @return void
@@ -146,11 +146,11 @@ class IllustratorsCell extends Cell
         $folder = $this->loader->loadObject('illustrators', 'folders');
         $illustrators = $this->loadIllustrators(false);
         $index = $this->index($illustrators);
-        $illustrators = array_map(function (ObjectEntity $illustrator): ObjectEntity {
-            foreach (['has_media', 'see_also'] as $relation) {
-                $illustrator->set($relation, []);
-                $illustrator->setDirty($relation, false);
-            }
+        // Same options as `Chialab.Card`, which loaded these posters before.
+        $posterLoader = new ObjectsLoader(['objects' => ['include' => 'poster|1']]);
+        $illustrators = array_map(function (ObjectEntity $illustrator) use ($posterLoader): ObjectEntity {
+            $illustrator->set('poster', $posterLoader->loadRelatedObjects((string)$illustrator->id, $illustrator->type, 'poster')->toArray());
+            $illustrator->setDirty('poster', false);
 
             return $illustrator;
         }, $this->pickOfTheDay($illustrators, $limit));

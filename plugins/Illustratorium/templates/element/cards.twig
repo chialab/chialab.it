@@ -1,7 +1,7 @@
 {% if illustrators|length > 0 %}
     <dna-masonry class="w-full grid m-0">
         {% for illustrator in illustrators %}
-            {{ cell('Chialab.Card::collapsable', { object: illustrator }) }}
+            {{ element('card-link', { object: illustrator })|raw }}
         {% endfor %}
     </dna-masonry>
 {% endif %}
