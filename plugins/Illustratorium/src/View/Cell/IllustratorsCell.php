@@ -136,7 +136,7 @@ class IllustratorsCell extends Cell
     /**
      * Load data for homepage: the illustrators of the day as cards, and the full index.
      *
-     * Cards show only the poster: `has_media` is set empty so that `Chialab.Card` does not load it.
+     * Cards show only the poster: `has_media` and `see_also` are set empty so that `Chialab.Card` does not load them.
      *
      * @param int $limit Number of illustrators to show as cards.
      * @return void
@@ -147,8 +147,10 @@ class IllustratorsCell extends Cell
         $illustrators = $this->loadIllustrators();
         $index = $this->index($illustrators);
         $illustrators = array_map(function (ObjectEntity $illustrator): ObjectEntity {
-            $illustrator->set('has_media', []);
-            $illustrator->setDirty('has_media', false);
+            foreach (['has_media', 'see_also'] as $relation) {
+                $illustrator->set($relation, []);
+                $illustrator->setDirty($relation, false);
+            }
 
             return $illustrator;
         }, $this->pickOfTheDay($illustrators, $limit));
