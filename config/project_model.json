@@ -367,7 +367,7 @@
       "name": "gallery_layout",
       "params": {
         "type": "string",
-        "enum": ["grid", "masonry", "slideshow"]
+        "enum": ["grid", "masonry", "slideshow", "comparison"]
       }
     }
   ],
