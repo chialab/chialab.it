@@ -33,6 +33,7 @@ require CORE_PATH . 'config' . DS . 'bootstrap.php';
 
 use BEdita\Core\Filesystem\FilesystemRegistry;
 use Cake\Cache\Cache;
+use Cake\Cache\Engine\NullEngine;
 use Cake\Core\Configure;
 use Cake\Core\Configure\Engine\PhpConfig;
 use Cake\Database\Type\StringType;
@@ -166,6 +167,11 @@ if ($fullBaseUrl) {
 }
 unset($fullBaseUrl);
 
+// Staging sites show content as soon as it is edited: no application cache there
+// (session and framework metadata caches stay on).
+if (Configure::read('StagingSite')) {
+    Configure::write('Cache.default', ['className' => NullEngine::class]);
+}
 Cache::setConfig(Configure::consume('Cache'));
 ConnectionManager::setConfig(Configure::consume('Datasources'));
 TransportFactory::setConfig(Configure::consume('EmailTransport'));
