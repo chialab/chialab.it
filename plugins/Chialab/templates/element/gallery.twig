@@ -3,6 +3,9 @@
 {% set description = _showDescription ? object.get('description')|default(null) : false %}
 {% set layout = object.get('layout')|default(defaultLayout is defined ? defaultLayout : 'grid') %}
 {% set gallery_contents = object.get('has_media')|default([]) %}
+{% set columns = object.get('columns')|default(4) %}
+{# Grid items are a fraction of the content width: wide columns need bigger thumbnails. #}
+{% set itemThumb = columns >= 3 ? 'gallery' : 'high' %}
 
 <div class="gallery_container w-full column gap-s">
     {% if gallery_contents|length > 0 %}
@@ -18,11 +21,13 @@
                 {% endfor %}
             </dna-slideshow>
         {% elseif layout == 'masonry' %}
-            <dna-masonry class="gallery_grid" style="--gallery-columns: {{ object.get('columns')|default(4) }}; --gallery-aspect-ratio: {{ object.get('crop')|default(false) ? 1 : 'auto' }}">
+            <dna-masonry class="gallery_grid" style="--gallery-columns: {{ columns }}; --gallery-aspect-ratio: {{ object.get('crop')|default(false) ? 1 : 'auto' }}">
                 {% for content in gallery_contents %}
                     {{ element('Placeholders/media', {
                         object: content,
                         caption: false,
+                        thumb: itemThumb,
+                        modalGroup: object.uname,
                     }) }}
                 {% endfor %}
             </dna-masonry>
@@ -36,11 +41,13 @@
                 {% endfor %}
             </dna-comparison>
         {% else %}
-            <div class="gallery_grid" style="--gallery-columns: {{ object.get('columns')|default(4) }}; --gallery-aspect-ratio: {{ object.get('crop')|default(false) ? 1 : 'auto' }}">
+            <div class="gallery_grid" style="--gallery-columns: {{ columns }}; --gallery-aspect-ratio: {{ object.get('crop')|default(false) ? 1 : 'auto' }}">
                 {% for content in gallery_contents %}
                     {{ element('Placeholders/media', {
                         object: content,
                         caption: false,
+                        thumb: itemThumb,
+                        modalGroup: object.uname,
                     }) }}
                 {% endfor %}
             </div>

@@ -1,14 +1,27 @@
 import { openModal } from '@chialab/cdk';
 import { delegateEventListener } from '@chialab/dna';
 
-delegateEventListener(document.body, 'click', 'img[data-modal]', (event, target) => {
-    const parent = (target as HTMLElement).parentElement as HTMLElement;
-    const group = (target as HTMLElement).dataset.modal;
-    const sources = Array.from(parent.querySelectorAll(`img[data-modal="${group}"]`)).map(
-        (element) => (element as HTMLImageElement).src
-    );
+/**
+ * Plain text of an HTML string (tags dropped, entities decoded).
+ */
+const htmlToText = (html = '') => new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ?? '';
 
-    openModal(sources, (target as HTMLImageElement).src);
+/**
+ * The image to show in the modal: `data-modal-src` (a bigger version) or the image itself,
+ * with the text of `data-modal-caption` (HTML) as caption.
+ */
+const modalImage = (image: HTMLImageElement) => ({
+    src: image.dataset.modalSrc || image.src,
+    caption: htmlToText(image.dataset.modalCaption),
+});
+
+delegateEventListener(document.body, 'click', 'img[data-modal]', (event, target) => {
+    const group = (target as HTMLElement).dataset.modal as string;
+    const images = Array.from(
+        document.querySelectorAll<HTMLImageElement>(`img[data-modal="${CSS.escape(group)}"]`)
+    ).map(modalImage);
+
+    openModal(images, modalImage(target as HTMLImageElement).src);
 });
 
 delegateEventListener(document.body, 'click', 'a.back', (event) => {

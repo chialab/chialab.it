@@ -1,4 +1,4 @@
-<div class="columns-2">
+<dna-masonry class="columns-2 m-0">
     {% for item in object.get('has_media') %}
         {% if item.type == 'galleries' %}
             {{ cell('Chialab.Gallery', { object: item, props: {
@@ -11,7 +11,13 @@
                 },
             }) }}
         {% else %}
-            {{ Thumb.image(item, 'default')|raw }}
+            {# Click zooms in, in a modal slideshow of the object's images (see resources/index.ts). #}
+            {{ Thumb.image(item, 'default', {
+                alt: item.title|default('')|striptags,
+                'data-modal': object.uname,
+                'data-modal-src': Thumb.url(item, 'ultra'),
+                'data-modal-caption': item.get('description')|default(null),
+            })|raw }}
         {% endif %}
     {% endfor %}
-</div>
+</dna-masonry>
