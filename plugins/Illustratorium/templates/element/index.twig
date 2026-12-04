@@ -7,19 +7,17 @@
                     {% for illustrator in illustrators %}
                         <li>
                             <a class="mono" href="{{ Url.build({ _name: 'pages:objects', _entity: illustrator }) }}">
-                                {% if illustrator.get('name') %}
-                                    {{ illustrator.get('name') }}
-                                {% endif %}
-                                {% if illustrator.get('surname') %}
-                                    <span class="bold">{{ illustrator.get('surname') }}</span>
-                                {% endif %}
+                                {% set fullName = [illustrator.get('name'), illustrator.get('surname')]|filter((part) => part is not empty)|join(' ') %}
                                 {% if illustrator.get('pseudonym') %}
-                                    ({{ illustrator.get('pseudonym') }})
-                                {% endif %}
-                                {% if illustrator.get('name') is empty
-                                    and illustrator.get('surname') is empty
-                                    and illustrator.get('pseudonym') is empty
-                                %}
+                                    <span class="bold">{{ illustrator.get('pseudonym') }}</span>{% if fullName is not empty %} ({{ fullName }}){% endif %}
+                                {% elseif fullName is not empty %}
+                                    {% if illustrator.get('name') %}
+                                        {{ illustrator.get('name') }}
+                                    {% endif %}
+                                    {% if illustrator.get('surname') %}
+                                        <span class="bold">{{ illustrator.get('surname') }}</span>
+                                    {% endif %}
+                                {% else %}
                                     {{ illustrator.get('title') }}
                                 {% endif %}
                             </a>

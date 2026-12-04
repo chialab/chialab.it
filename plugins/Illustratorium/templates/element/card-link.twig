@@ -1,0 +1,24 @@
+<a class="card bt-1 w-4 column gap-0 bg-neutral" title="{{ object.title|striptags|escape('html_attr')|raw }}" href="{{ Url.build({
+    _name: 'pages:objects',
+    _entity: object,
+}) }}">
+    {% if Poster.exists(object) %}
+        <div class="w-full card__cover">
+            <img alt="" src="{{ Poster.url(object) }}" draggable="false" />
+        </div>
+    {% endif %}
+    <div class="card__details flex-none sans w-full column gap-xs p-2">
+        {{ element('card-heading', {
+            object: object,
+        }) }}
+        <span class="f-5 m-0 regular card__title balance">{{ object.title|raw }}</span>
+        {% if object.type == 'profiles' and object.get('extra') is not empty and object.extra.person_role is defined and object.extra.person_role is not empty %}
+            <p class="m-0 f-3">{{ object.extra.person_role|raw }}</p>
+        {% endif %}
+        {% if object.get('description') is not empty %}
+            <div class="clamp-4 card__description">
+                <div class="w-full f-3 description">{{ object.description|striptags('<p><ul><ol><li><br><strong><em><i><u>')|raw }}</div>
+            </div>
+        {% endif %}
+    </div>
+</a>

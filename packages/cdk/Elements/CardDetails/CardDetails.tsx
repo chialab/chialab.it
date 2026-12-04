@@ -10,11 +10,39 @@ export class CardDetails extends Component {
     })
     expanded = false;
 
+    /**
+     * Whether the collapsed description is cut by the line clamp.
+     */
+    @state({
+        type: Boolean,
+    })
+    truncated = false;
+
+    private resizeObserver = new ResizeObserver(() => this.measureTruncation());
+
     get cardDescriptionElement() {
         const details = this.realm.childNodes.find(
             (node) => node.nodeType === Node.ELEMENT_NODE && (node as HTMLElement).getAttribute('slot') === 'details'
         ) as HTMLElement;
         return details?.querySelector('.card__description');
+    }
+
+    /**
+     * Whether expanding the card shows something more: related content (media, see also...),
+     * further paragraphs of the description, or the part of it cut by the line clamp.
+     */
+    get hasHiddenContent() {
+        const element = this.cardDescriptionElement;
+        if (!element) {
+            return false;
+        }
+        const children = Array.from(element.children);
+        if (children.some((child) => !child.classList.contains('description'))) {
+            return true;
+        }
+        const description = element.querySelector('.description');
+
+        return !!description && (description.children.length > 1 || this.truncated);
     }
 
     render() {
@@ -28,7 +56,7 @@ export class CardDetails extends Component {
                         <div class="pb-1">
                             <slot name="footer" />
                         </div>
-                        {this.cardDescriptionElement && (
+                        {(this.expanded || this.hasHiddenContent) && (
                             <div class="card-details__commands">
                                 <button
                                     is="dna-button"
@@ -44,6 +72,30 @@ export class CardDetails extends Component {
                 </div>
             </>
         );
+    }
+
+    connectedCallback() {
+        super.connectedCallback();
+        const element = this.cardDescriptionElement;
+        if (element) {
+            this.resizeObserver.observe(element);
+        }
+    }
+
+    disconnectedCallback() {
+        super.disconnectedCallback();
+        this.resizeObserver.disconnect();
+    }
+
+    /**
+     * Check whether the collapsed description is cut by the line clamp.
+     */
+    protected measureTruncation() {
+        const element = this.cardDescriptionElement;
+        if (!element || this.expanded) {
+            return;
+        }
+        this.truncated = element.scrollHeight > element.clientHeight;
     }
 
     forceUpdate() {
@@ -64,12 +116,13 @@ export class CardDetails extends Component {
             element.classList.remove('clamp-4');
         } else {
             element.classList.add('clamp-4');
+            this.measureTruncation();
         }
     }
 
     @listen('click', '.card__cover, .card__title, .card__description .description, .card-details__toggle')
     protected onToggleClick(event: MouseEvent) {
-        if ((event.target as HTMLElement).closest('a')) {
+        if ((event.target as HTMLElement).closest('a') || (!this.expanded && !this.hasHiddenContent)) {
             return;
         }
         this.expanded = !this.expanded;

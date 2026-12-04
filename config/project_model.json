@@ -506,7 +506,47 @@
         "files": { "filter": ["status", "parent"] },
         "events": { "filter": ["status", "parent"] },
         "news": { "filter": ["status", "parent"] },
-        "profiles": { "filter": ["status", "parent"] },
+        "profiles": {
+          "bulk": {
+            "0": "status",
+            "Language": "lang"
+          },
+          "fastCreate": {
+            "required": ["status"],
+            "all": ["status", "name", "surname", "email", "company_name"]
+          },
+          "filter": ["status", "parent", "categories", "tags"],
+          "index": ["name", "surname", "pseudonym", "company_name", "title", "country"],
+          "view": {
+            "core": [
+              "title",
+              "person_title",
+              "name",
+              "surname",
+              "pseudonym",
+              "gender",
+              "national_id_number",
+              "birthdate",
+              "deathdate",
+              "company",
+              "company_name",
+              "company_kind",
+              "vat_number",
+              "description",
+              "body"
+            ],
+            "address and contacts": [
+              "email",
+              "phone",
+              "website",
+              "street_address",
+              "city",
+              "zipcode",
+              "country",
+              "state_name"
+            ]
+          }
+        },
         "users": { "filter": ["status", "parent", "roles"] },
         "galleries": { "filter": ["status", "parent"] },
         "exhibitions": { "filter": ["status", "parent"] },

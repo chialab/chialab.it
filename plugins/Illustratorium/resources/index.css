@@ -8,7 +8,7 @@
 
 .illustrators {
     display: block;
-    columns: 13rem;
+    columns: 13rem 4;
     column-fill: balance;
 }
 
