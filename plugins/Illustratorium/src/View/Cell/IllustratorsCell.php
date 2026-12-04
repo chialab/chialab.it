@@ -80,14 +80,16 @@ class IllustratorsCell extends Cell
     /**
      * Load all illustrators (children of the `illustrators` folder), sorted by surname.
      *
-     * Children are loaded without related objects: cards load their own poster.
+     * Children are loaded with their poster only (no media, no see also).
      *
      * @param bool $cached Whether to read them from the cache.
      * @return array<\BEdita\Core\Model\Entity\ObjectEntity> Sorted illustrators.
      */
     protected function loadIllustrators(bool $cached = true): array
     {
-        $load = fn () => $this->loader->loadRelatedObjects('illustrators', 'folders', 'children')->toArray();
+        $load = fn () => $this->loader
+            ->loadRelatedObjects('illustrators', 'folders', 'children', null, ['include' => 'poster'])
+            ->toArray();
         $illustrators = $cached ? Cache::remember('illustrators_children', $load) : $load();
 
         return $this->sortBySurnameInitial($illustrators);
@@ -141,7 +143,7 @@ class IllustratorsCell extends Cell
      * Load data for homepage: the illustrators of the day as cards, and the full index.
      *
      * Not cached: illustrators are read from the database on each request.
-     * Cards show only the poster, loaded here, and link to the illustrator's page.
+     * Cards show only the poster and link to the illustrator's page.
      *
      * @param int $limit Number of illustrators to show as cards.
      * @return void
@@ -151,14 +153,10 @@ class IllustratorsCell extends Cell
         $folder = $this->loader->loadObject('illustrators', 'folders');
         $illustrators = $this->loadIllustrators(false);
         $index = $this->index($illustrators);
-        // Same options as `Chialab.Card`, which loaded these posters before.
-        $posterLoader = new ObjectsLoader(['objects' => ['include' => 'poster|1']]);
-        $illustrators = array_map(function (ObjectEntity $illustrator) use ($posterLoader): ObjectEntity {
-            $illustrator->set('poster', $posterLoader->loadRelatedObjects((string)$illustrator->id, $illustrator->type, 'poster')->toArray());
-            $illustrator->setDirty('poster', false);
-
-            return ProfileName::applyToTitle($illustrator);
-        }, $this->pickOfTheDay($illustrators, $limit));
+        $illustrators = array_map(
+            fn (ObjectEntity $illustrator): ObjectEntity => ProfileName::applyToTitle($illustrator),
+            $this->pickOfTheDay($illustrators, $limit),
+        );
 
         $this->set(compact('folder', 'illustrators', 'index'));
     }
