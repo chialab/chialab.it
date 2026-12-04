@@ -78,14 +78,7 @@ class PagesController extends AppController
      */
     public function tatzebao(string|null $path = null): Response
     {
-        if ($path !== null) {
-            $tatzebao = $this->Objects->loadRelatedObjects('tatzebao', 'folders', 'featured')->toArray();
-            $this->set(compact('tatzebao'));
-
-            return $this->fallback(sprintf('tatzebao/%s', $path));
-        }
-
-        return $this->fallback('tatzebao');
+        return $this->fallback($path !== null ? sprintf('tatzebao/%s', $path) : 'tatzebao');
     }
 
     /**

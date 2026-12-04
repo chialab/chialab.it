@@ -52,18 +52,14 @@ class CardCell extends Cell
     /**
      * Load and render the default card.
      *
+     * Clients show in the card heading only when the page loads them (see `PagesController::works()`).
+     *
      * @param \BEdita\Core\Model\Entity\ObjectEntity $object The object to render.
      * @param array|null $props The properties to pass to the view.
      * @return void
      */
     public function display(ObjectEntity $object, array|null $props = []): void
     {
-        switch ($object->get('type')) {
-            case 'documents':
-                $this->loadRelated($object, ['has_clients']);
-                break;
-        }
-
         $this->set(compact('object') + $props);
     }
 
@@ -80,7 +76,7 @@ class CardCell extends Cell
     }
 
     /**
-     * Load and render a collapsable card.
+     * Load and render a collapsable card: a link to the object, with its poster.
      *
      * @param \BEdita\Core\Model\Entity\ObjectEntity $object The object to render.
      * @param array|null $props The properties to pass to the view.
@@ -88,16 +84,7 @@ class CardCell extends Cell
      */
     public function collapsable(ObjectEntity $object, array|null $props = []): void
     {
-        switch ($object->get('type')) {
-            case 'documents':
-            case 'news':
-            case 'profiles':
-                $this->loadRelated($object, ['poster', 'has_media', 'see_also']);
-                break;
-            case 'events':
-                $this->loadRelated($object, ['poster', 'has_links']);
-                break;
-        }
+        $this->loadRelated($object, ['poster']);
 
         $this->display($object, $props);
     }

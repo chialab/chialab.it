@@ -1,10 +1,14 @@
-<cl-card-details class="card bt-1 w-4 column gap-0 bg-neutral" title="{{ object.title|striptags|escape('html_attr')|raw }}">
+{# The whole card links to the object: no other links inside it (description anchors are stripped). #}
+<a class="card bt-1 w-4 column gap-0 bg-neutral"
+    href="{{ Url.build({ _name: 'pages:objects', _entity: object }) }}"
+    title="{{ __('{0}: details', object.title|striptags)|escape('html_attr')|raw }}"
+>
     {% if Poster.exists(object) %}
-        <div class="w-full card__cover" slot="cover">
+        <div class="w-full card__cover">
             <img alt="" src="{{ Poster.url(object) }}" draggable="false" />
         </div>
     {% endif %}
-    <div class="card__details flex-none sans w-full column gap-s" slot="details">
+    <div class="card__details flex-none sans w-full column gap-s p-2">
         <div class="w-full column gap-xs">
             {{ element('card-heading', {
                 object: object,
@@ -14,44 +18,15 @@
                 <p class="m-0 f-3">{{ object.extra.person_role|raw }}</p>
             {% endif %}
         </div>
-        <div class="card__description column">
-            {% if object.get('description') is not empty %}
-                <div class="w-full f-3 description">
-                    {{ object.description|raw }}
-                </div>
-            {% endif %}
-
-            {% if object.get('has_media') is not empty %}
-                <div class="w-full row">
-                    {% for item in object.has_media %}
-                        <img
-                            src="{{ Poster.url(item)|escape('html_attr') }}"
-                            class="w-1 h-1 cover"
-                            draggable="false"
-                            data-modal="{{ object.uname }}"
-                        />
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            {% if object.get('see_also') is not empty %}
-                <div class="mt-2 w-full column f-s">
-                    <span class="link--section">{{ __('See also') }}</span>
-                    <div class="columns-2 w-full">
-                        {% for item in object.see_also %}
-                            {{ element('card-small', {
-                                object: item,
-                            })|raw }}
-                        {% endfor %}
-                    </div>
-                </div>
-            {% endif %}
-        </div>
-    </div>
-    <div slot="footer">
+        {% if object.get('description') is not empty %}
+            <div class="card__description clamp-4">
+                <div class="w-full f-3 description">{{ object.description|striptags('<p><ul><ol><li><br><strong><em><i><u>')|raw }}</div>
+            </div>
+        {% endif %}
         {{ element('card-footer', {
             object: object,
             showCategories: object.type != 'profiles',
+            showLinks: false,
         }) }}
     </div>
-</cl-card-details>
+</a>

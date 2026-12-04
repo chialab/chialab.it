@@ -10,6 +10,10 @@
             }) }}
         {% endif %}
 
+        {% if object.get('body') is not empty %}
+            {{ element('Articles/body') }}
+        {% endif %}
+
         {% if object.get('has_media') is not empty %}
             {{ element('Articles/has_media') }}
         {% endif %}
@@ -18,12 +22,8 @@
         {% if Poster.exists(object) %}
             {{ element('Articles/poster') }}
         {% endif %}
+
+        {{ element('Articles/aside') }}
     </aside>
 </div>
 
-{% if tatzebao is defined and tatzebao is not empty %}
-    <div class="w-full column section mt-4">
-        <h2 class="m-0 mono bold f-1 bb-1 py-2 w-full">{{ parent.title|raw }} /</h2>
-        {{ element('folder-layout', { folder: parent, children: tatzebao, columns: 6 })|raw }}
-    </div>
-{% endif %}
