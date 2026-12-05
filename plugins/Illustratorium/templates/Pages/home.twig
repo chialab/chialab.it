@@ -1,15 +1,16 @@
 <header class="w-full">
-    {{ element('claim')|raw }}
+    {{ element('claim', { object: home })|raw }}
 </header>
 
+{# Illustrators and the random featured ones are computed at runtime. #}
 {{ cell('Illustratorium.Illustrators') }}
 
-{% if publication.get('see_also') is not empty %}
+{% if home.get('see_also') is not empty %}
     <div class="w-full column section">
         <h2 class="m-0 mono bold f-1 bb-1 py-2 w-full">{{ __('Connections')|raw }} /</h2>
 
         <div class="w-full grid">
-            {% for item in publication.see_also %}
+            {% for item in home.see_also %}
                 <a class="w-6 h-3"
                     style="background-size: cover; background-position: center; background-image: url('{{ Poster.url(item)|escape('html_attr') }}')"
                     href="{{ item.type == 'links' and item.url|default() ? item.url : Url.build({ _name: 'pages:objects', _entity: item, }) }}"
