@@ -15,6 +15,14 @@
     {
       "name": "admin",
       "description": "Administrators role"
+    },
+    {
+      "name": "editor",
+      "description": "Editor role"
+    },
+    {
+      "name": "skua",
+      "description": "Skua editor"
     }
   ],
   "object_types": [
@@ -225,6 +233,19 @@
       "is_translatable": true,
       "table": "BEdita/Core.Media",
       "parent_name": "media"
+    },
+    {
+      "is_abstract": false,
+      "singular": "audio_item",
+      "name": "audio",
+      "description": "Audio media model",
+      "associations": ["Streams"],
+      "hidden": null,
+      "enabled": true,
+      "translation_rules": null,
+      "is_translatable": true,
+      "table": "BEdita/Core.Media",
+      "parent_name": "media"
     }
   ],
   "relations": [
@@ -235,7 +256,7 @@
       "inverse_label": "Is in exhibition",
       "description": "Relation between an exhibition and its items",
       "left": ["exhibitions"],
-      "right": ["media", "galleries", "documents", "profiles", "links"]
+      "right": ["documents", "galleries", "links", "media", "profiles"]
     },
     {
       "name": "has_authors",
@@ -270,7 +291,7 @@
       "inverse_name": "link_of",
       "inverse_label": "Link of",
       "description": "Object has link",
-      "left": ["documents", "events", "news_item", "profiles"],
+      "left": ["documents", "events", "news", "profiles"],
       "right": ["links"]
     },
     {
@@ -288,8 +309,8 @@
       "inverse_name": "media_of",
       "inverse_label": "Media of",
       "description": "Object has media",
-      "left": ["documents", "events", "links", "locations", "galleries", "news_item", "profiles"],
-      "right": ["media", "galleries"]
+      "left": ["documents", "events", "galleries", "links", "locations", "news", "profiles"],
+      "right": ["galleries", "media"]
     },
     {
       "name": "has_newsletters",
@@ -304,7 +325,7 @@
       "name": "has_privacy_policies",
       "label": "Has privacy policies",
       "inverse_name": "privacy_police_of",
-      "inverse_label": "Privacy police of",
+      "inverse_label": "Privacy policy of",
       "description": "Folder privacy policies",
       "left": ["folders"],
       "right": ["documents"]
@@ -346,12 +367,12 @@
       "right": ["profiles"]
     },
     {
-      "name": "featured",
-      "label": "Featured content",
-      "inverse_name": "featured_in",
-      "inverse_label": "Featured in",
-      "description": "Content is featured prominently",
-      "left": ["folders"],
+      "name": "placeholder",
+      "label": "Placeholder",
+      "inverse_name": "placeholded",
+      "inverse_label": "Placeholded in",
+      "description": "Relation to link objects with other objects that appear in the body of the former.",
+      "left": ["objects"],
       "right": ["objects"]
     }
   ],
@@ -377,6 +398,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "folders",
       "property": "string"
     },
@@ -385,6 +407,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "folders",
       "property": "layout"
     },
@@ -393,6 +416,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "documents",
       "property": "string"
     },
@@ -401,6 +425,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "documents",
       "property": "string"
     },
@@ -409,6 +434,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "documents",
       "property": "datetime"
     },
@@ -417,6 +443,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "documents",
       "property": "datetime"
     },
@@ -425,6 +452,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "galleries",
       "property": "gallery_layout"
     },
@@ -433,6 +461,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "galleries",
       "property": "integer"
     },
@@ -441,6 +470,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "galleries",
       "property": "boolean"
     },
@@ -449,6 +479,7 @@
       "description": null,
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "links",
       "property": "string"
     },
@@ -457,17 +488,716 @@
       "description": "Short title for presentation purposes",
       "is_nullable": true,
       "read_only": false,
+      "default_value": null,
       "object": "objects",
       "property": "string"
+    },
+    {
+      "name": "children_order",
+      "description": null,
+      "is_nullable": true,
+      "read_only": false,
+      "default_value": null,
+      "object": "folders",
+      "property": "children_order"
     }
   ],
-  "categories": [],
+  "categories": [
+    {
+      "name": "illustratori",
+      "labels": {
+        "en": "Illustrators",
+        "default": "Illustratori"
+      },
+      "enabled": true,
+      "label": "Illustratori",
+      "object": "profiles",
+      "parent": null
+    },
+    {
+      "name": "clienti",
+      "labels": {
+        "en": "Clients",
+        "default": "Clienti"
+      },
+      "enabled": true,
+      "label": "Clienti",
+      "object": "profiles",
+      "parent": null
+    },
+    {
+      "name": "colleghi",
+      "labels": {
+        "en": "Coworkers",
+        "default": "Colleghi"
+      },
+      "enabled": true,
+      "label": "Colleghi",
+      "object": "profiles",
+      "parent": null
+    },
+    {
+      "name": "book",
+      "labels": {
+        "en": "Books",
+        "default": "Libri"
+      },
+      "enabled": true,
+      "label": "Libri",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "digital",
+      "labels": {
+        "en": "Digital",
+        "default": "Digitale"
+      },
+      "enabled": true,
+      "label": "Digitale",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "content",
+      "labels": {
+        "default": "Content"
+      },
+      "enabled": true,
+      "label": "Content",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "environment",
+      "labels": {
+        "en": "Environment",
+        "default": "Ambiente"
+      },
+      "enabled": true,
+      "label": "Ambiente",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "ergonomics",
+      "labels": {
+        "en": "Ergonomics",
+        "default": "Ergonomia"
+      },
+      "enabled": true,
+      "label": "Ergonomia",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "digital-publishing",
+      "labels": {
+        "en": "Digital Publishing",
+        "default": "Editoria digitale"
+      },
+      "enabled": true,
+      "label": "Editoria digitale",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "libraries",
+      "labels": {
+        "en": "Libraries",
+        "default": "Biblioteche"
+      },
+      "enabled": true,
+      "label": "Biblioteche",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "variable-fonts",
+      "labels": {
+        "default": "Variable Fonts"
+      },
+      "enabled": true,
+      "label": "Variable Fonts",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "accessibility",
+      "labels": {
+        "en": "Accessibility",
+        "default": "Accessibilità"
+      },
+      "enabled": true,
+      "label": "Accessibilità",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "augmented-reality",
+      "labels": {
+        "en": "Augmented reality",
+        "default": "Realtà aumentata"
+      },
+      "enabled": true,
+      "label": "Realtà aumentata",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "web-design",
+      "labels": {
+        "default": "Web design"
+      },
+      "enabled": true,
+      "label": "Web design",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "web-development",
+      "labels": {
+        "en": "Web development",
+        "default": "Sviluppo Web"
+      },
+      "enabled": true,
+      "label": "Sviluppo Web",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "web-components",
+      "labels": {
+        "default": "Web Components"
+      },
+      "enabled": true,
+      "label": "Web Components",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "agile",
+      "labels": {
+        "default": "Agile"
+      },
+      "enabled": true,
+      "label": "Agile",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "scrum",
+      "labels": {
+        "default": "Scrum"
+      },
+      "enabled": true,
+      "label": "Scrum",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "remote-working",
+      "labels": {
+        "en": "Remote Working",
+        "default": "Lavoro remoto"
+      },
+      "enabled": true,
+      "label": "Lavoro remoto",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "teamwork",
+      "labels": {
+        "default": "Team"
+      },
+      "enabled": true,
+      "label": "Team",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "review",
+      "labels": {
+        "default": "Review"
+      },
+      "enabled": true,
+      "label": "Review",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "workflow",
+      "labels": {
+        "default": "Workflow"
+      },
+      "enabled": true,
+      "label": "Workflow",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "maps",
+      "labels": {
+        "en": "Maps",
+        "default": "Mappe"
+      },
+      "enabled": true,
+      "label": "Mappe",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "virtual-reality",
+      "labels": {
+        "en": "Virtual reality",
+        "default": "Realtà virtuale"
+      },
+      "enabled": true,
+      "label": "Realtà virtuale",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "dyslexia",
+      "labels": {
+        "en": "Dyslexia",
+        "default": "Dislessia"
+      },
+      "enabled": true,
+      "label": "Dislessia",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "reading",
+      "labels": {
+        "en": "Reading",
+        "default": "Lettura"
+      },
+      "enabled": true,
+      "label": "Lettura",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "convegno",
+      "labels": {
+        "en": "Conference",
+        "default": "Convegno"
+      },
+      "enabled": true,
+      "label": "Convegno",
+      "object": "events",
+      "parent": null
+    },
+    {
+      "name": "workshop",
+      "labels": {
+        "default": "Workshop"
+      },
+      "enabled": true,
+      "label": "Workshop",
+      "object": "events",
+      "parent": null
+    },
+    {
+      "name": "talk",
+      "labels": {
+        "default": "Talk"
+      },
+      "enabled": true,
+      "label": "Talk",
+      "object": "events",
+      "parent": null
+    },
+    {
+      "name": "systems",
+      "labels": {
+        "en": "Systems",
+        "default": "Sistemi"
+      },
+      "enabled": true,
+      "label": "Sistemi",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "serverless",
+      "labels": {
+        "default": "Serverless"
+      },
+      "enabled": true,
+      "label": "Serverless",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "math",
+      "labels": {
+        "en": "Math",
+        "default": "Matematica"
+      },
+      "enabled": true,
+      "label": "Matematica",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "testing",
+      "labels": {
+        "default": "Testing"
+      },
+      "enabled": true,
+      "label": "Testing",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "extended-reality",
+      "labels": {
+        "en": "Extended reality",
+        "default": "Realtà estesa"
+      },
+      "enabled": true,
+      "label": "Realtà estesa",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "api",
+      "labels": {
+        "default": "API"
+      },
+      "enabled": true,
+      "label": "API",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "cms",
+      "labels": {
+        "default": "CMS"
+      },
+      "enabled": true,
+      "label": "CMS",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "articles",
+      "labels": {
+        "en": "Articles",
+        "default": "Articoli"
+      },
+      "enabled": true,
+      "label": "Articoli",
+      "object": "links",
+      "parent": null
+    },
+    {
+      "name": "web-app",
+      "labels": {
+        "default": "Web app"
+      },
+      "enabled": true,
+      "label": "Web app",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "identity",
+      "labels": {
+        "en": "Identity",
+        "default": "Identità"
+      },
+      "enabled": true,
+      "label": "Identità",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "strategy",
+      "labels": {
+        "en": "Strategy",
+        "default": "Strategia"
+      },
+      "enabled": true,
+      "label": "Strategia",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "exhibition",
+      "labels": {
+        "en": "Exhibition",
+        "default": "Allestimento"
+      },
+      "enabled": true,
+      "label": "Allestimento",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "web-site",
+      "labels": {
+        "en": "Website",
+        "default": "Sito Web"
+      },
+      "enabled": true,
+      "label": "Sito Web",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "publishing",
+      "labels": {
+        "en": "Publishing",
+        "default": "Editoria"
+      },
+      "enabled": true,
+      "label": "Editoria",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "communication",
+      "labels": {
+        "en": "Communication",
+        "default": "Comunicazione"
+      },
+      "enabled": true,
+      "label": "Comunicazione",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "research",
+      "labels": {
+        "en": "Research",
+        "default": "Ricerca"
+      },
+      "enabled": true,
+      "label": "Ricerca",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "typography",
+      "labels": {
+        "en": "Typography",
+        "default": "Tipografia"
+      },
+      "enabled": true,
+      "label": "Tipografia",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "signage",
+      "labels": {
+        "en": "Signage",
+        "default": "Segnaletica"
+      },
+      "enabled": true,
+      "label": "Segnaletica",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "app-ios",
+      "labels": {
+        "en": "iOS App",
+        "default": "App iOS"
+      },
+      "enabled": true,
+      "label": "App iOS",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "app-android",
+      "labels": {
+        "en": "Android App",
+        "default": "App Android"
+      },
+      "enabled": true,
+      "label": "App Android",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "video",
+      "labels": {
+        "default": "Video"
+      },
+      "enabled": true,
+      "label": "Video",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "dsa",
+      "labels": {
+        "default": "DSA"
+      },
+      "enabled": true,
+      "label": "DSA",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "data-visualization",
+      "labels": {
+        "en": "Data visualization",
+        "default": "Visualizzazione dati"
+      },
+      "enabled": true,
+      "label": "Visualizzazione dati",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "print",
+      "labels": {
+        "en": "Print",
+        "default": "Stampa"
+      },
+      "enabled": true,
+      "label": "Stampa",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "ui",
+      "labels": {
+        "en": "Web Interface",
+        "default": "Interfaccia Web"
+      },
+      "enabled": true,
+      "label": "Interfaccia Web",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "legibility",
+      "labels": {
+        "en": "Legibility",
+        "default": "Leggibilità"
+      },
+      "enabled": true,
+      "label": "Leggibilità",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "open-source",
+      "labels": {
+        "default": "Open source"
+      },
+      "enabled": true,
+      "label": "Open source",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "backend-development",
+      "labels": {
+        "en": "Backend development",
+        "default": "Sviluppo backend"
+      },
+      "enabled": true,
+      "label": "Sviluppo backend",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "frontend-development",
+      "labels": {
+        "en": "Frontend development",
+        "default": "Sviluppo frontend"
+      },
+      "enabled": true,
+      "label": "Sviluppo frontend",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "services",
+      "labels": {
+        "en": "Services",
+        "default": "Servizi"
+      },
+      "enabled": true,
+      "label": "Servizi",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "art-direction",
+      "labels": {
+        "default": "Art direction"
+      },
+      "enabled": true,
+      "label": "Art direction",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "design-systems",
+      "labels": {
+        "default": "Design Systems"
+      },
+      "enabled": true,
+      "label": "Design Systems",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "book-design",
+      "labels": {
+        "default": "Book Design"
+      },
+      "enabled": true,
+      "label": "Book Design",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "coaching",
+      "labels": {
+        "default": "Coaching"
+      },
+      "enabled": true,
+      "label": "Coaching",
+      "object": "documents",
+      "parent": null
+    },
+    {
+      "name": "workshop",
+      "labels": {
+        "default": "Workshop"
+      },
+      "enabled": true,
+      "label": "Workshop",
+      "object": "documents",
+      "parent": null
+    }
+  ],
   "config": [
     {
       "name": "Properties",
-      "application": "manager",
       "context": "app",
       "content": {
+        "folders": {
+          "view": {
+            "_hide": ["children_order", "lang"],
+            "display properties": ["color", "layout", "short_title", "body"]
+          },
+          "relations": {
+            "main": ["children"]
+          }
+        },
         "locations": {
           "fastCreate": {
             "required": ["coords", "status"],
@@ -496,16 +1226,36 @@
           },
           "filter": ["status", "parent"]
         },
-        "media": { "filter": ["status", "parent"] },
+        "media": {
+          "filter": ["status", "parent"]
+        },
         "images": {
           "index": ["title", "extra.rights"],
           "filter": ["status", "parent"]
         },
-        "videos": { "filter": ["status", "parent"] },
-        "audio": { "filter": ["status", "parent"] },
-        "files": { "filter": ["status", "parent"] },
-        "events": { "filter": ["status", "parent"] },
-        "news": { "filter": ["status", "parent"] },
+        "videos": {
+          "filter": ["status", "parent"]
+        },
+        "audio": {
+          "filter": ["status", "parent"]
+        },
+        "files": {
+          "filter": ["status", "parent"]
+        },
+        "events": {
+          "view": {
+            "_hide": ["lang"],
+            "core": ["title", "description", "short_title", "body"]
+          },
+          "filter": ["status", "parent"]
+        },
+        "news": {
+          "view": {
+            "_hide": ["lang"],
+            "core": ["title", "description", "short_title", "body"]
+          },
+          "filter": ["status", "parent"]
+        },
         "profiles": {
           "bulk": {
             "0": "status",
@@ -547,12 +1297,136 @@
             ]
           }
         },
-        "users": { "filter": ["status", "parent", "roles"] },
-        "galleries": { "filter": ["status", "parent"] },
-        "exhibitions": { "filter": ["status", "parent"] },
-        "links": { "filter": ["status", "parent"] },
-        "objects": { "filter": ["status", "parent"] }
-      }
+        "users": {
+          "filter": ["status", "parent", "roles"]
+        },
+        "galleries": {
+          "view": {
+            "_hide": ["lang"],
+            "core": ["title", "description", "short_title", "body"],
+            "display properties": ["layout", "columns", "crop"]
+          },
+          "filter": ["status", "parent"]
+        },
+        "exhibitions": {
+          "view": {
+            "_hide": ["lang"],
+            "core": ["title", "description", "short_title", "body"]
+          },
+          "filter": ["status", "parent"]
+        },
+        "links": {
+          "view": {
+            "core": ["title", "url", "description"]
+          },
+          "filter": ["status", "parent"]
+        },
+        "objects": {
+          "filter": ["status", "parent"]
+        }
+      },
+      "application": "manager"
+    },
+    {
+      "name": "AccessControl",
+      "context": "app",
+      "content": {
+        "editor": {
+          "hidden": ["users"]
+        }
+      },
+      "application": "manager"
+    },
+    {
+      "name": "I18n",
+      "context": "app",
+      "content": {
+        "languages": {
+          "it": "Italiano",
+          "en": "English"
+        },
+        "default": "it"
+      },
+      "application": "manager"
+    },
+    {
+      "name": "Modules",
+      "context": "app",
+      "content": {
+        "folders": {
+          "color": "#6FB78B",
+          "shortLabel": "fold"
+        },
+        "documents": {
+          "color": "#D95700",
+          "shortLabel": "doc"
+        },
+        "events": {
+          "color": "#09c",
+          "sort": "-id"
+        },
+        "news": {
+          "color": "#6464FE"
+        },
+        "locations": {
+          "color": "#6A6256"
+        },
+        "media": {
+          "color": "#B3001B"
+        },
+        "images": {
+          "color": "#D5002B"
+        },
+        "videos": {
+          "color": "#D5002B"
+        },
+        "audio": {
+          "color": "#D5002B"
+        },
+        "files": {
+          "color": "#D5002B"
+        },
+        "users": {
+          "color": "#000000"
+        },
+        "profiles": {
+          "color": "#2C8E00"
+        },
+        "tags": {
+          "color": "#C4C4A9",
+          "secondaryColor": "#000000"
+        },
+        "exhibitions": {
+          "color": "#FFD800",
+          "secondaryColor": "#000000"
+        },
+        "books": {
+          "color": "#CCAD00"
+        },
+        "translations": {
+          "color": "#cc6666"
+        },
+        "galleries": {
+          "color": "#FF9D00"
+        },
+        "bibliographies": {
+          "color": "#CCAD00",
+          "shortLabel": "bib"
+        },
+        "links": {
+          "color": "#006CFF"
+        },
+        "objects": {
+          "color": "#230637",
+          "shortLabel": "obj",
+          "sort": "-modified"
+        },
+        "publications": {
+          "color": "#6F94B7",
+          "shortLabel": "pub"
+        }
+      },
+      "application": "manager"
     }
   ]
 }
