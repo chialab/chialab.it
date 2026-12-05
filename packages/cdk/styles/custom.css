@@ -52,6 +52,10 @@
     width: 100%;
 }
 
+img[data-modal] {
+    cursor: zoom-in;
+}
+
 dna-backdrop dna-slideshow {
     width: calc(var(--viewport) - 2 * var(--gutter));
     max-width: 100%;
@@ -60,6 +64,26 @@ dna-backdrop dna-slideshow {
 
 dna-backdrop dna-slideshow:focus-visible {
     outline: 0;
+}
+
+dna-backdrop .modal-figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    height: 100%;
+    margin: 0;
+}
+
+dna-backdrop .modal-figure img {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+}
+
+dna-backdrop .modal-caption {
+    flex: none;
+    text-align: center;
 }
 
 dna-backdrop dna-slides {

@@ -95,6 +95,9 @@ msgstr "iscriviti"
 msgid "{0} logo"
 msgstr ""
 
+msgid "{0}: details"
+msgstr "{0}: dettagli"
+
 #~ msgid "Published on"
 #~ msgstr "Pubblicato il"
 

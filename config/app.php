@@ -528,6 +528,14 @@ return [
                 'fm' => 'webp',
                 'q' => 100,
             ],
+            'gallery' => [
+                // Gallery grid items: a few columns wide.
+                'w' => 640,
+                'h' => 640,
+                'fm' => 'webp',
+                'q' => 100,
+                'fit' => 'max',
+            ],
             'cover' => [
                 'h' => 256,
                 'fm' => 'webp',

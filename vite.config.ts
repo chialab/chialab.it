@@ -69,6 +69,11 @@ export default defineConfig({
                         js: 'plugins/Illustratorium/resources/index.ts',
                         css: 'plugins/Illustratorium/resources/index.css',
                     },
+                    // Exhibitions live in the Chialab plugin: reuse them, styled by this theme's tokens.
+                    exhibitions: {
+                        js: 'plugins/Chialab/resources/exhibitions.ts',
+                        css: 'plugins/Chialab/resources/exhibitions.css',
+                    },
                 },
             },
             {

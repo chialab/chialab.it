@@ -71,24 +71,6 @@ class PagesController extends AppController
     }
 
     /**
-     * Load "tatzebao" section.
-     *
-     * @param string|null $path Object path.
-     * @return \Cake\Http\Response
-     */
-    public function tatzebao(string|null $path = null): Response
-    {
-        if ($path !== null) {
-            $tatzebao = $this->Objects->loadRelatedObjects('tatzebao', 'folders', 'featured')->toArray();
-            $this->set(compact('tatzebao'));
-
-            return $this->fallback(sprintf('tatzebao/%s', $path));
-        }
-
-        return $this->fallback('tatzebao');
-    }
-
-    /**
      * Load special section object "cosacome".
      *
      * @param string|null $path Object path.

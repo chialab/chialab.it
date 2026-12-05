@@ -5,11 +5,18 @@
 {% set title = _showTitle ? object.get('title')|default(null) : null %}
 {% set description = _showDescription ? object.get('description')|default(null) : null %}
 {% set _caption = caption is defined ? caption : true %}
+{# Thumbnail preset: full width by default, galleries pass a smaller one. #}
+{% set _thumb = thumb|default('ultra') %}
 
 <div class="media_container column gap-s">
     {% if object.get('type') == 'images' %}
-        {{ Thumb.image(object, 'default', {
+        {# Click zooms in (see resources/index.ts): images of the same `modalGroup` (a gallery) browse together. #}
+        {{ Thumb.image(object, _thumb, {
             class: 'w-full',
+            alt: object.title|default('')|striptags,
+            'data-modal': modalGroup|default(object.uname),
+            'data-modal-src': Thumb.url(object, 'ultra'),
+            'data-modal-caption': object.get('description')|default(null),
         })|raw }}
     {% elseif object.has('body') %}
         <div class="media_body w-full">
