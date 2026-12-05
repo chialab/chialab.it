@@ -250,21 +250,16 @@ class PagesController extends AppController
         try {
             return $this->_fallback($path);
         } catch (RecordNotFoundException $e) {
-            // If path is wrong, but the requested object exists, redirect to `/objects/{uname}`.
-            // First, read last path element.
-            $parts = array_filter(explode('/', $path));
+            // If path is wrong, but the requested object exists, redirect to `/objects/{uname}`
+            // (it goes on to the object's tree path or canonical URL, or shows it).
+            $parts = array_filter(explode('/', $path), fn (string $part): bool => $part !== '');
             $object = array_pop($parts);
             try {
-                // Now, try to load the object.
                 $object = $this->Objects->loadObject($object);
 
-                // If we reach this point, the object does exist, but the path at which it was being accessed was wrong.
-                // Check if the object is in the current publication's tree.
-                $paths = $this->Publication->getViablePaths($object->id);
-                if (empty($paths)) {
-                    // the object isn't in the current publication. try to get its canonical URL
+                // A folder out of the publication tree: only its canonical URL, if any.
+                if ($object->type === 'folders' && empty($this->Publication->getViablePaths($object->id))) {
                     $url = $this->CanonicalUrl->buildCanonicalUrl($object);
-
                     if ($url !== null) {
                         return $this->redirect($url);
                     }
@@ -272,7 +267,6 @@ class PagesController extends AppController
                     throw $e;
                 }
 
-                // Try to redirect to `/objects/{object}` to see if we can display it somehow.
                 return $this->redirect(['_name' => 'pages:objects', 'uname' => $object->uname]);
             } catch (RecordNotFoundException $err) {
                 // No object exists under this name. Re-throw original exception.
