@@ -45,10 +45,9 @@ class AppController extends BaseController
         $this->loadComponent('Chialab/FrontendKit.Objects', [
             'objectTypesConfig' => [
                 'objects' => ['include' => 'poster|1'],
-                'folders' => ['include' => 'poster|1,featured'],
+                'folders' => ['include' => 'poster|1'],
             ],
             'autoHydrateAssociations' => [
-                'featured' => 2,
                 'poster' => 2,
             ],
         ]);
