@@ -47,7 +47,13 @@
     aspect-ratio: 16 / 9;
 }
 
-[data-placeholder]:has(.media_body, .media_object) {
+.media_video {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+[data-placeholder]:has(.media_body, .media_object, .media_video) {
     width: 100%;
 }
 
