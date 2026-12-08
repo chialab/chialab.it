@@ -1,11 +1,11 @@
-<header class="w-full">
+<header class="w-full" data-reveal="self">
     {{ element('claim', { object: home })|raw }}
 </header>
 
 {# Sections: the subfolders of the home folder, each with its own layout. #}
 {% for section in sections %}
     {% if section.get('children') is not empty %}
-        <div class="w-full column section">
+        <div class="w-full column section" data-reveal>
             <h2 class="m-0 mono bold f-1 bb-1 py-2 w-full">{{ section.title|raw }} /</h2>
 
             {{ element('folder-layout', { folder: section, columns: 6 })|raw }}
@@ -21,7 +21,7 @@
 {% endfor %}
 
 {% if home.get('has_featured_clients') is not empty %}
-    <div class="w-full column section">
+    <div class="w-full column section" data-reveal>
         <h2 class="m-0 mono bold f-1 bb-1 py-2 w-full">{{ __('Clients')|raw }} /</h2>
 
         <div class="w-full row align-center">
@@ -37,7 +37,7 @@
 {% endif %}
 
 {% if home.get('see_also') is not empty %}
-    <div class="w-full column section">
+    <div class="w-full column section" data-reveal>
         <h2 class="m-0 mono bold f-1 bb-1 py-2 w-full">{{ __('Connections')|raw }} /</h2>
 
         <div class="w-full grid">
