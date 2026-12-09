@@ -32,19 +32,23 @@ class PagesController extends AppController
     public function home(): void
     {
         // Related objects get their poster only when hydrated (and with an unlimited `poster` include).
-        $loader = new ObjectsLoader([
+        $types = [
             'objects' => ['include' => 'poster|1'],
             'folders' => ['include' => 'poster|1,see_also'],
             'profiles' => ['include' => 'poster'],
             'links' => ['include' => 'poster'],
-        ], [
+        ];
+        // Hydration applies to every object a loader loads: only the home needs clients and connections
+        // with their posters, sections just link their first `see_also` (hydrating it everywhere doubles the queries).
+        $homeLoader = new ObjectsLoader($types, [
             'has_featured_clients' => 2,
             'see_also' => 2,
         ]);
+        $loader = new ObjectsLoader($types);
 
         $uname = $this->homeFolder();
         try {
-            $home = $loader->loadObject($uname, 'folders', [
+            $home = $homeLoader->loadObject($uname, 'folders', [
                 'include' => 'poster|1,has_featured_clients,see_also',
             ]);
         } catch (RecordNotFoundException) {
