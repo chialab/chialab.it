@@ -1,8 +1,8 @@
-<header class="w-full">
+<header class="w-full" data-reveal="self">
     {{ element('claim')|raw }}
 </header>
 
-<main class="w-full">
+<main class="w-full" data-reveal>
     {{ element('folder-layout', { folder: object })|raw }}
 
     {% if Paginator.total() > 1 %}

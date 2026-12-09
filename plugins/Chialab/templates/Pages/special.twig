@@ -1,4 +1,4 @@
-<header class="w-full">
+<header class="w-full" data-reveal="self">
     {{ element('claim', { object: parent })|raw }}
 </header>
 <main class="w-full gap-1 grid">
@@ -7,7 +7,7 @@
             {{ element('toc', { items: toc, current: object })|raw }}
         </div>
     {% endif %}
-    <section class="w-8 column">
+    <section class="w-8 column" data-reveal>
         <header>
             <h1 class="m-0 serif italic regular f-7">{{ object.title }}</h1>
             {% if object.get('description') is not empty %}

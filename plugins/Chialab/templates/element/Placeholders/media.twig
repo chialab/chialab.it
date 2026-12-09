@@ -22,6 +22,10 @@
         <div class="media_body w-full">
             {{ object.get('body')|raw }}
         </div>
+    {% elseif stream.mime_type|default('') starts with 'video/' %}
+        {# Native video: keeps its own aspect ratio, toolbar with fullscreen. #}
+        <video class="media_video w-full" src="{{ object.media_url }}" controls playsinline preload="metadata"
+            controlslist="nodownload noremoteplayback noplaybackrate" disablepictureinpicture></video>
     {% else %}
         <object class="media_object w-full" data="{{ object.media_url }}" type="{{ stream.mime_type }}"></object>
     {% endif %}

@@ -24,22 +24,17 @@ export function openModal(images: ModalImage[], currentSrc?: string) {
             controls
             current={current}
             controlsList={[ControlsList.noarrows, ControlsList.noplayback]}>
-            {items.map((item) =>
-                item.caption ? (
-                    <figure class="modal-figure">
+            {items.map((item) => (
+                <figure class="modal-figure">
+                    <div class="modal-image">
                         <img
                             src={item.src}
                             alt=""
                         />
-                        <figcaption class="modal-caption sans f-1">{item.caption}</figcaption>
-                    </figure>
-                ) : (
-                    <img
-                        src={item.src}
-                        alt=""
-                    />
-                )
-            )}
+                    </div>
+                    {item.caption && <figcaption class="modal-caption sans f-1">{item.caption}</figcaption>}
+                </figure>
+            ))}
         </dna-slideshow>,
         backdrop
     );

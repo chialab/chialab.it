@@ -30,3 +30,36 @@ delegateEventListener(document.body, 'click', 'a.back', (event) => {
         history.back();
     }
 });
+
+/**
+ * Scroll reveal: elements of `[data-reveal]` blocks (the block itself with `data-reveal="self"`)
+ * fade in when they enter the viewport, staggered when several appear together.
+ * Classes are added by script only, so without JS everything stays visible.
+ */
+const revealTargets = (block: HTMLElement) =>
+    block.dataset.reveal === 'self'
+        ? [block]
+        : Array.from(
+              block.querySelectorAll<HTMLElement>(':scope > h2, :scope > .row.end, :scope > :not(h2, .row.end) > *')
+          );
+
+const revealObserver = new IntersectionObserver(
+    (entries) => {
+        entries
+            .filter((entry) => entry.isIntersecting)
+            .forEach((entry, index) => {
+                const target = entry.target as HTMLElement;
+                target.style.setProperty('--reveal-delay', `${Math.min(index, 8) * 80}ms`);
+                target.classList.add('is-revealed');
+                revealObserver.unobserve(target);
+            });
+    },
+    { rootMargin: '0px 0px -10% 0px' }
+);
+
+document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((block) => {
+    revealTargets(block).forEach((target) => {
+        target.classList.add('reveal');
+        revealObserver.observe(target);
+    });
+});
