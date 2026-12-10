@@ -61,6 +61,18 @@ img[data-modal] {
     cursor: zoom-in;
 }
 
+/* Zoom modal on solid white (dna-backdrop defaults to translucent black with white text). */
+dna-backdrop {
+    --color-overlay: #fff;
+    --color-overlay--text: #000;
+}
+
+/* The close button blends in `exclusion` mode by default: on white it would turn white.
+   The component's rule is `dna-backdrop [is=dna-button].backdrop__close` and its adopted sheet wins ties: one more element here. */
+dna-backdrop button[is='dna-button'].backdrop__close {
+    mix-blend-mode: normal;
+}
+
 dna-backdrop dna-slideshow {
     width: calc(var(--viewport) - 2 * var(--gutter));
     max-width: 100%;
@@ -79,7 +91,7 @@ dna-backdrop .modal-figure {
     margin: 0;
 }
 
-/* The image keeps its own size (border around it, not around the slide): its box fills what is left by the caption. */
+/* The image keeps its own size and fills what is left by the caption. */
 dna-backdrop .modal-figure .modal-image {
     display: flex;
     flex: 1 1 auto;
@@ -90,12 +102,10 @@ dna-backdrop .modal-figure .modal-image {
 }
 
 dna-backdrop .modal-figure .modal-image img {
-    box-sizing: border-box;
     width: auto;
     height: auto;
     max-width: 100%;
     max-height: 100%;
-    border: 10px solid #fff;
 }
 
 dna-backdrop .modal-caption {
