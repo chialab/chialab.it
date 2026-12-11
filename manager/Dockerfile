@@ -16,6 +16,7 @@ RUN apk add --no-cache git \
 ###
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION} AS npm
 WORKDIR /app
+RUN npm add -g corepack && corepack enable
 
 # Install dependencies:
 COPY --from=clone /app/package.json /app/yarn.lock /app/
